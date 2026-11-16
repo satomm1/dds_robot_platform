@@ -207,7 +207,7 @@ def resolve_set_global_robot_goal(
     )
 
 @mutation.field("setRobotPosition")
-def resolve_set_robot_position(_, info, robot_id, x, y, theta, position_timestamp=None):
+def resolve_set_robot_position(_, info, robot_id, x, y, theta, position_timestamp=None, v=None, w=None):
     position = {
         "x": x,
         "y": y,
@@ -215,6 +215,11 @@ def resolve_set_robot_position(_, info, robot_id, x, y, theta, position_timestam
     }
     if position_timestamp is not None:
         position["position_timestamp"] = float(position_timestamp)
+    # Body-frame twist from wheel odometry (DDS Location v/w), stored with the pose it was sampled with.
+    if v is not None:
+        position["v"] = float(v)
+    if w is not None:
+        position["w"] = float(w)
     try:
         cache_op('robot_position', lambda c: c.put(robot_id, json.dumps(position)))
         return True

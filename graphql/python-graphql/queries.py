@@ -8,7 +8,7 @@ from global_transform import get_global_transform_doc, require_global_transform
 from ignite import cache_op, scan_rows
 from objects_common import is_stale
 from robot_images import has_image, image_url, read_meta
-from se2 import transform_pose
+from se2 import transform_pose, transform_twist
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +36,14 @@ def _central_pose_to_global(x, y, theta):
         forward=False,
         s=float(doc.get("s", 1.0)),
     )
+
+
+def _central_twist_to_global(v, w):
+    """Convert a stored body-frame twist to global-frame units (scale and handedness)."""
+    if v is None or w is None:
+        return v, w
+    doc = require_global_transform()
+    return transform_twist(doc["R"], v, w, forward=False, s=float(doc.get("s", 1.0)))
 
 
 def _air_quality_from_cache_row(robot_id, raw):
@@ -107,6 +115,8 @@ def _robot_position_from_cache(robot_id, raw):
             "y": None,
             "theta": None,
             "position_timestamp": None,
+            "v": None,
+            "w": None,
         }
     robot = json.loads(raw)
     ts = robot.get("position_timestamp")
@@ -115,6 +125,8 @@ def _robot_position_from_cache(robot_id, raw):
         "y": robot["y"],
         "theta": robot["theta"],
         "position_timestamp": float(ts) if ts is not None else None,
+        "v": robot.get("v"),
+        "w": robot.get("w"),
     }
 
 
@@ -137,6 +149,8 @@ def resolve_data(*_):
             "y": pos["y"],
             "theta": pos["theta"],
             "position_timestamp": pos["position_timestamp"],
+            "v": pos["v"],
+            "w": pos["w"],
         })
     return all_robots
 
@@ -238,11 +252,14 @@ def resolve_global_robot_position(*_, robot_id: int):
     robot = cache_op('robot_position', lambda c: c.get(robot_id))
     pos = _robot_position_from_cache(robot_id, robot)
     gx, gy, gtheta = _central_pose_to_global(pos["x"], pos["y"], pos["theta"])
+    gv, gw = _central_twist_to_global(pos["v"], pos["w"])
     return {
         "x": gx,
         "y": gy,
         "theta": gtheta,
         "position_timestamp": pos["position_timestamp"],
+        "v": gv,
+        "w": gw,
     }
 
 
@@ -255,12 +272,15 @@ def resolve_global_robot_positions(*_):
         robot_id = robot[0]
         pos = _robot_position_from_cache(robot_id, robot[1])
         gx, gy, gtheta = _central_pose_to_global(pos["x"], pos["y"], pos["theta"])
+        gv, gw = _central_twist_to_global(pos["v"], pos["w"])
         all_robots.append({
             "id": robot_id,
             "x": gx,
             "y": gy,
             "theta": gtheta,
             "position_timestamp": pos["position_timestamp"],
+            "v": gv,
+            "w": gw,
         })
     return all_robots
 

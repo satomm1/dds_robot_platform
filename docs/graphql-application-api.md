@@ -112,6 +112,13 @@ Note: `robotPosition` does not return `id`; use the `robot_id` you passed in.
 | `x`, `y`             | Float | Position (meters, map frame)            |
 | `theta`              | Float | Heading (radians)                       |
 | `position_timestamp` | Float | Pose capture time (Unix seconds, fractional OK); may be `null` |
+| `v`                  | Float | Forward speed from wheel odometry (m/s, body frame), sampled with the pose; may be `null` |
+| `w`                  | Float | Yaw rate from wheel odometry (rad/s, body frame), sampled with the pose; may be `null` |
+
+`v` and `w` are not in the examples above; request them explicitly, e.g. `robotPosition(robot_id: 3) { v w position_timestamp }`.
+In `robotPosition(s)`, `v`/`w` are the robot's physical odometry values (m/s, rad/s). The `global*` position queries express them in
+global-map units to match the global pose: `v` is divided by the global transform's scale `s`, and `w` flips sign if that transform is
+a reflection. When `s = 1` and there is no reflection, they equal the central values.
 
 
 Missing / unknown poses may appear as `null` fields.

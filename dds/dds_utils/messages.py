@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from cyclonedds.idl import IdlStruct
+from cyclonedds.idl.annotations import appendable
 from cyclonedds.idl.types import sequence
 
 
@@ -69,16 +70,23 @@ class DataMessage(IdlStruct):
 
 
 @dataclass
+@appendable
 class Location(IdlStruct):
     """
     Represents the location of an agent.
 
+    Must match the robot fleet's (mattbot_dds) definition exactly. The struct is
+    appendable: only ever add new fields at the end; never reorder, rename or remove.
+
     Attributes:
         agent_id (int): The ID of the agent.
         timestamp (float): Unix time in seconds (fractional OK) when the pose was captured.
-        x (float): The x-coordinate of the agent.
+        x (float): The x-coordinate of the agent (reference map frame).
         y (float): The y-coordinate of the agent.
         theta (float): The orientation of the agent.
+        static (bool): True for agents that do not move.
+        v (float): Forward speed from wheel odometry, m/s, body frame.
+        w (float): Yaw rate from wheel odometry, rad/s, body frame.
     """
     agent_id: int
     timestamp: float
@@ -86,6 +94,8 @@ class Location(IdlStruct):
     y: float
     theta: float
     static: bool
+    v: float = 0.0
+    w: float = 0.0
 
 
 @dataclass

@@ -143,6 +143,29 @@ def transform_pose(
     return float(new_xy[0]), float(new_xy[1]), float(new_theta)
 
 
+def transform_twist(
+    R: Union[np.ndarray, Sequence[float]],
+    v: float,
+    w: float,
+    forward: bool = True,
+    s: float = 1.0,
+) -> Tuple[float, float]:
+    """Express a body-frame twist (forward speed v, yaw rate w) in the other map's units.
+
+    Uniform scale stretches distances, so v scales with s (forward) or 1/s (inverse).
+    Angles are scale-free, but a reflection (det(R) = -1) reverses the sense of rotation,
+    so w flips sign. Translation and proper rotation leave the twist unchanged.
+    """
+    scale = float(s)
+    if scale <= 0:
+        raise ValueError(f"scale s must be positive (got {scale})")
+
+    R_arr = np.asarray(R, dtype=float).reshape(2, 2)
+    handedness = 1.0 if np.linalg.det(R_arr) >= 0 else -1.0
+    new_v = float(v) * scale if forward else float(v) / scale
+    return new_v, float(w) * handedness
+
+
 def transform_pose_optional(
     R: Union[np.ndarray, Sequence[float], None],
     t: Union[np.ndarray, Sequence[float], None],

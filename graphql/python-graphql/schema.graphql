@@ -32,6 +32,8 @@ type Robot {
     status: String
     goal_from_bot: Int
     position_timestamp: Float
+    v: Float
+    w: Float
 }
 
 type Path {
@@ -194,7 +196,7 @@ type Mutation {
     setGlobalRobotGoal(robot_id: Int, x_goal: Float, y_goal: Float, theta_goal: Float, goal_timestamp: Float, goal_valid: Boolean): Boolean
     setMultiRobotGoalPlan(plan_id: String!, coordinated: Boolean!, plan_timestamp: Float!, goals: [MultiRobotGoalInput!]!): Boolean
     consumeMultiRobotGoalPlan: Boolean
-    setRobotPosition(robot_id: Int, x: Float, y: Float, theta: Float, position_timestamp: Float): Boolean
+    setRobotPosition(robot_id: Int, x: Float, y: Float, theta: Float, position_timestamp: Float, v: Float, w: Float): Boolean
     setRobotInitialPosition(robot_id: Int, x_init: Float, y_init: Float, theta_init: Float, init_timestamp: Float): Boolean
     clearRobotPosition(robot_id: Int): Boolean
     clearRobot(robot_id: Int): Boolean
