@@ -106,7 +106,8 @@
     "webpack-dev-server": ">=5.2.4",
     "@tootallnate/once": ">=2.0.1",
     "@xmldom/xmldom": ">=0.8.15 <0.9.0",
-    "fast-uri": ">=3.1.6",
+    "fast-uri": ">=4.2.3",
+    "underscore": ">=1.13.8",
     "svgo": ">=2.8.3",
     "js-yaml": ">=4.3.2"
   },
