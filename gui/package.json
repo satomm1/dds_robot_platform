@@ -97,6 +97,9 @@
   "overrides": {
     "shell-quote": ">=1.11.0",
     "compression": ">=1.8.2",
+    "tar": ">=8.0.2",
+    "minimatch@^9": "^11.0.8",
+    "minimatch@^10": "^11.0.8",
     "serialize-javascript": ">=7.0.5",
     "uuid": ">=11.1.1",
     "postcss": ">=8.5.10",
